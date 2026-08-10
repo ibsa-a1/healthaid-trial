@@ -1,3 +1,4 @@
+import os
 import re
 import sqlite3
 from pathlib import Path
@@ -10,7 +11,13 @@ DB_PATH = Path(__file__).parent / "healthaid.db"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 app = Flask(__name__)
-CORS(app)
+
+# Allowed origins: localhost for dev, plus whatever you set as FRONTEND_URL on Render
+allowed_origins = ["http://localhost:5173"]
+frontend_url = os.environ.get("FRONTEND_URL")
+if frontend_url:
+    allowed_origins.append(frontend_url)
+CORS(app, origins=allowed_origins)
 
 
 def get_db():
@@ -82,6 +89,7 @@ def signup():
     return jsonify({"message": "Account created successfully.", "user": {"fullName": full_name, "email": email}}), 201
 
 
+init_db()
+
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True, port=5000)
+    app.run(debug=False, port=5000)
